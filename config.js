@@ -12,6 +12,6 @@ window.SITE_CONFIG = {
   },
   // Пусто: доступ к кабинету проверяют правила Firestore по UID, почта на сайте не светится
   adminEmail: "",
-  // Адрес Google Apps Script, который присылает заявку на почту и в Telegram (см. ИНСТРУКЦИЯ.md)
+  // Адрес Google Apps Script, который присылает заявку на почту и в Telegram (код скрипта: setup/apps-script.gs)
   notifyUrl: "https://script.google.com/macros/s/AKfycbzyB6gqgI5uG0j2AiLBPd_gLqOyDqZ8XhgxUbrewKA15lWPaSgv-eZqXOKa-K_yOQHTOQ/exec"
 };
