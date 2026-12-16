@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abdurasul · 404</title>
+  <meta name="description" content="Портфолио Abdurasul (Abi-1-1): сайты, 3D в Blender и видео в DaVinci Resolve.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-32 -32 64 64%27%3E%3Crect x=%27-32%27 y=%27-32%27 width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eceef0%27/%3E%3Cg transform=%27scale%28.8%29%27%3E%3Cpath fill=%27%230e8797%27 d=%27M0.00 -30.00A30 30 0 0 1 25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 0.00 -30.00Z%27/%3E%3Cpath fill=%27%23a8762b%27 d=%27M25.98 15.00A30 30 0 0 1 -25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 25.98 15.00Z%27/%3E%3Cpath fill=%27%231d4f5c%27 d=%27M-25.98 15.00A30 30 0 0 1 -0.00 -30.00A15 15 0 0 0 0 0A15 15 0 0 1 -25.98 15.00Z%27/%3E%3C/g%3E%3C/svg%3E">
+  <meta property="og:title" content="Abdurasul · Портфолио">
+  <meta property="og:description" content="Сайты, 3D в Blender и видео в DaVinci Resolve. Можно заказать сайт.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://abi-1-1.github.io/portfolio/og.png">
+  <meta property="og:url" content="https://abi-1-1.github.io/portfolio/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#eceef0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Noto+Sans+KR:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav"></header>
+  <main class="wrap page">
+    <section class="nf">
+      <h1>404</h1>
+      <p class="lead" id="msg">Такой страницы нет.</p>
+      <div class="cta" style="justify-content:center"><a class="btn primary" href="index.html" id="home">На главную</a></div>
+    </section>
+  </main>
+  <footer></footer>
+  <div id="toast" hidden></div>
+  <script src="config.js"></script>
+  <script src="seed.js"></script>
+  <script src="store.js"></script>
+  <script src="common.js"></script>
+  <script>
+{
+App.header("");
+if (App.lang() === "ko") { document.getElementById("msg").textContent = "페이지를 찾을 수 없습니다."; document.getElementById("home").textContent = "홈으로"; }
+if (App.lang() === "en") { document.getElementById("msg").textContent = "This page doesn't exist."; document.getElementById("home").textContent = "Go home"; }
+}
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abdurasul · Проекты</title>
+  <meta name="description" content="Портфолио Abdurasul (Abi-1-1): сайты, 3D в Blender и видео в DaVinci Resolve.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-32 -32 64 64%27%3E%3Crect x=%27-32%27 y=%27-32%27 width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eceef0%27/%3E%3Cg transform=%27scale%28.8%29%27%3E%3Cpath fill=%27%230e8797%27 d=%27M0.00 -30.00A30 30 0 0 1 25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 0.00 -30.00Z%27/%3E%3Cpath fill=%27%23a8762b%27 d=%27M25.98 15.00A30 30 0 0 1 -25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 25.98 15.00Z%27/%3E%3Cpath fill=%27%231d4f5c%27 d=%27M-25.98 15.00A30 30 0 0 1 -0.00 -30.00A15 15 0 0 0 0 0A15 15 0 0 1 -25.98 15.00Z%27/%3E%3C/g%3E%3C/svg%3E">
+  <meta property="og:title" content="Abdurasul · Портфолио">
+  <meta property="og:description" content="Сайты, 3D в Blender и видео в DaVinci Resolve. Можно заказать сайт.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://abi-1-1.github.io/portfolio/og.png">
+  <meta property="og:url" content="https://abi-1-1.github.io/portfolio/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#eceef0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Noto+Sans+KR:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav"></header>
+  <main class="wrap page">
+    <div class="phead">
+      <div><p class="eyebrow rv" id="eb"></p><h1 class="h-xl rv" id="h1"></h1><p class="lead rv" id="lead"></p></div>
+      <div class="count rv" id="count"></div>
+    </div>
+    <div id="list"></div>
+  </main>
+  <footer></footer>
+  <div id="toast" hidden></div>
+  <script src="config.js"></script>
+  <script src="seed.js"></script>
+  <script src="store.js"></script>
+  <script src="common.js"></script>
+  <script>
+{
+const {t, tr, esc, thumb} = App;
+App.header("projects");
+const $ = id => document.getElementById(id);
+$("h1").textContent = t("projects"); $("lead").textContent = t("projLead"); $("eb").textContent = t("eyebrow");
+// Каждый проект — строка во всю ширину; превью и текст меняются сторонами, как на главной
+let n = 0;
+const row = p => {
+  const href = `project.html?id=${encodeURIComponent(p.id)}`, k = n++;
+  const stack = String(p.stack || "").split(",").map(s => s.trim()).filter(Boolean);
+  return `<article class="prow ${k % 2 ? "flip" : ""}">
+    <a class="shot rv-img" href="${href}">${thumb(p)}</a>
+    <div>
+      <span class="idx rv">${String(k + 1).padStart(2, "0")} — ${esc(tr(p.kind))}</span>
+      <div class="meta rv"><span class="badge ${p.status}">${t(p.status)}</span></div>
+      <h2 class="rv">${esc(tr(p.title))}</h2>
+      <p class="rv">${esc(tr(p.short))}</p>
+      ${stack.length ? `<div class="tags rv">${stack.map(s => `<span>${esc(s)}</span>`).join("")}</div>` : ""}
+      <a class="link rv" href="${href}">${t("more")} <span aria-hidden="true">→</span></a>
+    </div>
+  </article>`;
+};
+Store.projects().then(ps => {
+  const done = ps.filter(p => p.status === "done"), dev = ps.filter(p => p.status !== "done");
+  $("count").innerHTML = `<div><b>${done.length}</b>${t("doneList")}</div><div><b>${dev.length}</b>${t("devList")}</div>`;
+  $("list").innerHTML = [[done, "doneList"], [dev, "devList"]].filter(([l]) => l.length)
+    .map(([l, k]) => `<p class="group rv">${t(k)}</p>${l.map(row).join("")}`).join("");
+  App.reveal();
+});
+}
+  </script>
+</body>
+</html>

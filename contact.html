@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abdurasul · Контакты</title>
+  <meta name="description" content="Портфолио Abdurasul (Abi-1-1): сайты, 3D в Blender и видео в DaVinci Resolve.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-32 -32 64 64%27%3E%3Crect x=%27-32%27 y=%27-32%27 width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eceef0%27/%3E%3Cg transform=%27scale%28.8%29%27%3E%3Cpath fill=%27%230e8797%27 d=%27M0.00 -30.00A30 30 0 0 1 25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 0.00 -30.00Z%27/%3E%3Cpath fill=%27%23a8762b%27 d=%27M25.98 15.00A30 30 0 0 1 -25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 25.98 15.00Z%27/%3E%3Cpath fill=%27%231d4f5c%27 d=%27M-25.98 15.00A30 30 0 0 1 -0.00 -30.00A15 15 0 0 0 0 0A15 15 0 0 1 -25.98 15.00Z%27/%3E%3C/g%3E%3C/svg%3E">
+  <meta property="og:title" content="Abdurasul · Портфолио">
+  <meta property="og:description" content="Сайты, 3D в Blender и видео в DaVinci Resolve. Можно заказать сайт.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://abi-1-1.github.io/portfolio/og.png">
+  <meta property="og:url" content="https://abi-1-1.github.io/portfolio/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#eceef0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Noto+Sans+KR:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav"></header>
+  <main class="wrap page">
+    <section class="contact">
+      <div>
+        <p class="eyebrow rv" id="eb"></p>
+        <h1 class="h-xl rv" id="h1"></h1>
+        <p class="lead rv" id="lead"></p>
+        <div class="direct rv"><h3 id="dt"></h3><div class="chips" id="direct"></div></div>
+      </div>
+      <form id="form" class="form rv" novalidate>
+        <label class="field"><input name="name" required maxlength="100" autocomplete="name" placeholder=" "><span id="l1"></span></label>
+        <label class="field"><input name="contact" required maxlength="200" id="cin" placeholder=" "><span id="l2"></span></label>
+        <label class="field"><textarea name="message" required maxlength="3000" id="msg" placeholder=" "></textarea><span id="l3"></span></label>
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+        <button class="btn primary" id="send"></button>
+        <p id="result" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <footer></footer>
+  <div id="toast" hidden></div>
+  <script src="config.js"></script>
+  <script src="seed.js"></script>
+  <script src="store.js"></script>
+  <script src="common.js"></script>
+  <script>
+{
+const {t, esc, pairs, safeUrl, autoGrow} = App;
+App.header("contact");
+const $ = id => document.getElementById(id);
+$("h1").textContent = t("contactTitle"); $("lead").textContent = t("contactLead"); $("eb").textContent = t("eyebrow"); $("dt").textContent = t("direct");
+$("l1").textContent = t("name"); $("l2").textContent = t("contactF"); $("l3").textContent = t("message"); $("send").textContent = t("send");
+$("cin").placeholder = t("contactPh");
+autoGrow($("msg"));
+// Тонкие значки каналов связи
+const IC = {
+  tg: `<svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2.5M21 4l-3 16-6.5-5M21 4L9 13.5v5.5l2.5-4"/></svg>`,
+  mail: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>`,
+  kakao: `<svg viewBox="0 0 24 24"><path d="M12 4C7 4 3 7 3 10.8c0 2.4 1.6 4.5 4 5.7L6.2 20l3.9-2.5c.6.1 1.3.1 1.9.1 5 0 9-3 9-6.8S17 4 12 4z"/></svg>`,
+  gh: `<svg viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>`,
+  web: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3.5-3 14.5 0 18M12 3c3 3.5 3 14.5 0 18"/></svg>`
+};
+const kind = (l, u) => /telegram|телеграм|t\.me|텔레그램/i.test(l + u) ? "tg" : /kakao|какао|카카오/i.test(l + u) ? "kakao" : /mail|почт|이메일|@.+\./i.test(l + u) ? "mail" : /github/i.test(l + u) ? "gh" : "web";
+const href = (k, u) => k === "mail" && !/^mailto:/i.test(u) && u.includes("@") ? "mailto:" + u : k === "tg" && /^@/.test(u) ? "https://t.me/" + u.slice(1) : safeUrl(u);
+const NAME = {tg: "Telegram", kakao: "KakaoTalk", mail: {ru: "Почта", en: "Email", ko: "이메일"}[App.lang()]};
+Store.profile().then(p => {
+  const list = pairs(p.contacts).map(c => ({...c, k: kind(c.label, c.url)}));
+  const have = new Set(list.map(c => c.k));
+  const live = list.map(c => { const h = href(c.k, c.url);
+    return h === "#" ? `<span class="chip" title="${esc(c.url)}">${IC[c.k]}${esc(c.label)}: ${esc(c.url)}</span>`
+      : `<a class="chip" href="${esc(h)}" ${c.k === "mail" ? "" : 'target="_blank" rel="noopener"'}>${IC[c.k]}${esc(c.k === "mail" ? c.url.replace(/^mailto:/i, "") : c.k === "tg" && /^@/.test(c.url) ? c.label + " " + c.url : c.label)}</a>`; });
+  // Пока Telegram, почта или KakaoTalk не вписаны в кабинете — показываем их с пометкой «скоро»
+  const soon = ["tg", "mail", "kakao"].filter(k => !have.has(k)).map(k => `<span class="chip soon">${IC[k]}${NAME[k]}<small>${t("soon")}</small></span>`);
+  $("direct").innerHTML = live.concat(soon).join("");
+});
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  if (f.get("botcheck")) return;
+  const bad = [...e.target.querySelectorAll("[required]")].find(x => !x.value.trim());
+  if (bad) { bad.focus(); bad.closest(".field").classList.remove("shake"); void bad.offsetWidth; bad.closest(".field").classList.add("shake"); return; }
+  $("send").disabled = true;
+  try {
+    await Store.sendLead({name: f.get("name"), contact: f.get("contact"), message: f.get("message")});
+    e.target.reset(); $("msg").style.height = ""; $("result").textContent = t("sent"); $("result").className = "ok";
+  } catch (err) { $("result").textContent = t("sendErr"); $("result").className = "err"; }
+  $("send").disabled = false;
+});
+}
+  </script>
+</body>
+</html>

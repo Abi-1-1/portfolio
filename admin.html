@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кабинет</title>
+  <meta name="description" content="Портфолио Abdurasul (Abi-1-1): сайты, 3D в Blender и видео в DaVinci Resolve.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-32 -32 64 64%27%3E%3Crect x=%27-32%27 y=%27-32%27 width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eceef0%27/%3E%3Cg transform=%27scale%28.8%29%27%3E%3Cpath fill=%27%230e8797%27 d=%27M0.00 -30.00A30 30 0 0 1 25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 0.00 -30.00Z%27/%3E%3Cpath fill=%27%23a8762b%27 d=%27M25.98 15.00A30 30 0 0 1 -25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 25.98 15.00Z%27/%3E%3Cpath fill=%27%231d4f5c%27 d=%27M-25.98 15.00A30 30 0 0 1 -0.00 -30.00A15 15 0 0 0 0 0A15 15 0 0 1 -25.98 15.00Z%27/%3E%3C/g%3E%3C/svg%3E">
+  <meta property="og:title" content="Abdurasul · Портфолио">
+  <meta property="og:description" content="Сайты, 3D в Blender и видео в DaVinci Resolve. Можно заказать сайт.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://abi-1-1.github.io/portfolio/og.png">
+  <meta property="og:url" content="https://abi-1-1.github.io/portfolio/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#eceef0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Noto+Sans+KR:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <meta name="robots" content="noindex">
+</head>
+<body class="adm">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <main>
+    <section id="login" class="lgate" hidden>
+      <form id="lform" class="lbox" autocomplete="on">
+        <input class="big-in" name="email" type="email" placeholder="Почта" autocomplete="username" id="lemail">
+        <input class="big-in" name="pass" type="password" placeholder="Пароль" autocomplete="current-password" id="lpass">
+        <button class="btn primary">Войти</button>
+        <button type="button" class="alt" id="other" hidden>Войти с другой почтой</button>
+        <p id="lerr" class="err" role="status"></p>
+      </form>
+    </section>
+
+    <section id="panel" class="apanel" hidden>
+      <div class="atop">
+        <div class="tabs" role="tablist"><span class="pill"></span>
+          <button data-tab="projects" class="on">Проекты</button>
+          <button data-tab="leads">Заявки <b id="newcount"></b></button>
+          <button data-tab="profile">Обо мне и главная</button>
+        </div>
+        <div class="cta"><a class="btn" href="index.html">На сайт</a><button class="btn" id="logout">Выйти</button></div>
+      </div>
+
+      <div class="migrate" id="migrate" hidden>
+        <p><b>Перенести данные из демо-режима?</b><br><small>В этом браузере остались проекты и тексты, которые вы добавляли до подключения Firebase. Их можно один раз перенести в базу.</small></p>
+        <textarea id="mpaste" rows="3" placeholder="Или вставьте сюда данные, скопированные в демо-кабинете" hidden></textarea>
+        <div class="cta"><button class="btn primary" type="button" id="mgo">Перенести</button><button class="btn" type="button" id="mno">Не нужно</button></div>
+      </div>
+      <div class="migrate" id="export" hidden>
+        <p><b>Это демо-кабинет.</b><br><small>Всё, что вы здесь добавили, хранится только в этом браузере. Чтобы перенести это на опубликованный сайт, скопируйте данные и вставьте их в кабинете опубликованного сайта.</small></p>
+        <div class="cta"><button class="btn" type="button" id="xcopy">Скопировать данные</button></div>
+      </div>
+      <div data-pane="projects" class="pane">
+        <button class="btn primary" id="pnew">Новый проект</button>
+        <div id="plist" class="alist"></div>
+      </div>
+      <div data-pane="leads" class="pane" hidden><div id="llist" class="alist"></div></div>
+      <form data-pane="profile" hidden id="prof" class="aform pane"></form>
+      <form id="pedit" class="aform pane" hidden></form>
+    </section>
+  </main>
+  <div id="toast" hidden></div>
+  <script src="config.js"></script>
+  <script src="seed.js"></script>
+  <script src="store.js"></script>
+  <script src="common.js"></script>
+  <script>
+{
+const {esc, thumb} = App;
+document.title = "Кабинет";
+const $ = id => document.getElementById(id);
+const toast = s => { $("toast").textContent = s; $("toast").hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => $("toast").hidden = true, 3000); };
+
+// Поле на русском; английский и корейский переводы спрятаны под «Перевод»
+const fld = (name, l, v, area) => area ? `<textarea name="${name}.${l}" rows="${area}">${esc(v?.[l])}</textarea>` : `<input name="${name}.${l}" value="${esc(v?.[l])}">`;
+const bi = (name, label, v = {}, area = 0) => `<label><span>${label}</span>${fld(name, "ru", v, area)}</label>
+  <details class="tr"><summary>Перевод: английский и корейский</summary><div class="two">
+  ${["en", "ko"].map(l => `<label><span>${l === "en" ? "English" : "한국어"}</span>${fld(name, l, v, area)}</label>`).join("")}</div></details>`;
+const readBi = (f, name) => ({ru: f.get(name + ".ru") || "", en: f.get(name + ".en") || "", ko: f.get(name + ".ko") || ""});
+
+let projects = [];
+async function loadProjects() {
+  projects = await Store.projects(true);
+  $("plist").innerHTML = projects.map((p, i) => `<div class="arow">
+    ${thumb(p)}
+    <div class="grow"><b>${esc(p.title?.ru || p.title?.en)}</b><br><small>${p.status === "done" ? "Готово" : "В разработке"} · ${p.published ? "на сайте" : "скрыт"}</small></div>
+    <button class="sm" data-up="${i}" ${i ? "" : "disabled"}>↑</button>
+    <button class="sm" data-edit="${i}">Изменить</button>
+    <a class="sm" href="project.html?id=${encodeURIComponent(p.id)}" target="_blank">Открыть</a>
+  </div>`).join("") || `<p>Проектов пока нет.</p><button class="btn" id="seed">Загрузить стартовые проекты и тексты</button>`;
+  if ($("seed")) $("seed").onclick = async () => {
+    for (const p of SEED.projects) await Store.saveProject({...p});
+    await Store.saveProfile(SEED.profile); toast("Готово"); loadProjects();
+  };
+}
+$("plist").onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.edit) edit(projects[+b.dataset.edit]);
+  if (b.dataset.up) {
+    const i = +b.dataset.up; [projects[i - 1], projects[i]] = [projects[i], projects[i - 1]];
+    await Promise.all(projects.map((p, k) => { p.order = k + 1; return Store.saveProject(p); }));
+    loadProjects();
+  }
+};
+$("pnew").onclick = () => edit({status: "dev", published: true, order: projects.length + 1, image: ""});
+
+let img = "", gal = [], vid = "";
+function drawGal() {
+  $("gal").innerHTML = gal.map((g, i) => `<div class="thumb"><img src="${g}" alt=""><button type="button" class="x" data-g="${i}" aria-label="Убрать">×</button></div>`).join("");
+}
+function edit(p) {
+  img = p.image || ""; gal = [...(p.gallery || [])]; vid = String(p.video || "").startsWith("idb:") ? p.video : "";
+  document.querySelectorAll("[data-pane]").forEach(x => x.hidden = true);
+  const f = $("pedit"); f.hidden = false; f.dataset.id = p.id || "";
+  f.innerHTML = `<h2>${p.id ? "Изменить проект" : "Новый проект"}</h2>
+    ${bi("title", "Название", p.title)}
+    ${bi("kind", "Тип (например: Веб-сайт, 3D-модель, Видео)", p.kind)}
+    ${bi("short", "Коротко, одной строкой", p.short)}
+    ${bi("body", "Подробное описание (пустая строка между абзацами)", p.body, 6)}
+    <div class="two">
+      <label><span>Статус</span><select name="status"><option value="done" ${p.status === "done" ? "selected" : ""}>Готово</option><option value="dev" ${p.status !== "done" ? "selected" : ""}>В разработке</option></select></label>
+      <label class="check"><input type="checkbox" name="published" ${p.published ? "checked" : ""}> Показывать на сайте</label>
+    </div>
+    <label><span>Технологии через запятую</span><input name="stack" value="${esc(p.stack)}"></label>
+    <label><span>Ссылки, по одной в строке: Название | https://адрес</span><textarea name="links" rows="3">${esc(p.links)}</textarea></label>
+    <fieldset><legend>Видео <span class="hint">любой размер и пропорции: вертикальное, горизонтальное, квадратное</span></legend>
+      <label><span>Ссылка на YouTube (обычное или Shorts) или на файл .mp4</span><input name="video" id="vurl" value="${esc(String(p.video || "").startsWith("idb:") ? "" : p.video)}" placeholder="https://youtu.be/..."></label>
+      <div class="imgrow"><div><span class="hint" id="vstate">${String(p.video || "").startsWith("idb:") ? "Загружен видеофайл" : ""}</span></div>
+      <div><label class="sm filebtn">…или загрузить видеофайл<input type="file" id="vfile" accept="video/*" hidden></label> <button type="button" class="sm" id="vrm">Убрать видео</button></div></div></fieldset>
+    <fieldset><legend>Обложка <span class="hint">главный кадр для превью</span></legend><div class="imgrow"><div class="thumb" id="iprev">${img ? `<img src="${esc(img)}" alt="">` : ""}</div>
+      <div><input type="file" id="ifile" accept="image/*"><button type="button" class="sm" id="irm">Убрать обложку</button></div></div></fieldset>
+    <fieldset><legend>Кадры проекта <span class="hint">до 8 картинок любых пропорций; на странице проекта они сами раскладываются коллажем внизу</span></legend><div class="gal" id="gal"></div>
+      <input type="file" id="gfile" accept="image/*" multiple></fieldset>
+    <div class="cta">
+      <button class="btn primary">Сохранить</button>
+      <button type="button" class="btn" id="pcancel">Отмена</button>
+      ${p.id ? `<button type="button" class="btn danger" id="pdel">Удалить проект</button>` : ""}
+    </div>`;
+  window.scrollTo(0, 0);
+  $("pcancel").onclick = () => showTab("projects");
+  $("irm").onclick = () => { img = ""; $("iprev").innerHTML = ""; };
+  drawGal();
+  $("vfile").onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    $("vstate").textContent = "Загружаю видео…";
+    try { vid = await Store.putMedia(file, k => $("vstate").textContent = "Загружаю видео… " + Math.round(k * 100) + "%"); $("vurl").value = "";
+      $("vstate").textContent = "Видео загружено: " + file.name + " (" + (file.size / 1048576).toFixed(1) + " МБ)"; }
+    catch (err) { $("vstate").textContent = "Не удалось загрузить видео: " + err.message; }
+    e.target.value = "";
+  };
+  $("vrm").onclick = () => { vid = ""; $("vurl").value = ""; $("vstate").textContent = ""; };
+  $("gal").onclick = e => { const b = e.target.closest("[data-g]"); if (b) { gal.splice(+b.dataset.g, 1); drawGal(); } };
+  $("gfile").onchange = async e => {
+    for (const f of [...e.target.files].slice(0, 8 - gal.length)) gal.push(await shrink(f, 900, 0.68));
+    e.target.value = ""; drawGal();
+  };
+  $("ifile").onchange = e => shrink(e.target.files[0]).then(d => { img = d; $("iprev").innerHTML = `<img src="${d}" alt="">`; });
+  if ($("pdel")) $("pdel").onclick = async e => {
+    if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Точно удалить? Нажмите ещё раз"; return; }
+    await Store.deleteProject(p.id); toast("Проект удалён"); showTab("projects");
+  };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const d = new FormData(f);
+    const np = {...p, title: readBi(d, "title"), kind: readBi(d, "kind"), short: readBi(d, "short"), body: readBi(d, "body"),
+      status: d.get("status"), published: !!d.get("published"), stack: d.get("stack"), links: d.get("links"), video: (d.get("video") || "").trim() || vid, image: img, gallery: gal};
+    if (JSON.stringify(np).length > 950000) { toast("Слишком много картинок: уберите одну из галереи"); return; }
+    if (!np.title.ru && !np.title.en) { toast("Впишите название"); return; }
+    try { await Store.saveProject(np); toast("Сохранено"); showTab("projects"); } catch (err) { toast("Не удалось сохранить: " + err.message); }
+  };
+}
+// Сжимаем картинку, чтобы она поместилась в базу (до ~1200 px)
+function shrink(file, max = 1200, q = 0.75) {
+  return new Promise((ok, bad) => {
+    if (!file) return bad();
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      ok(c.toDataURL("image/jpeg", q));
+    }; im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+
+async function loadLeads() {
+  const ls = await Store.leads();
+  const n = ls.filter(l => l.status === "new").length;
+  $("newcount").textContent = n ? n : "";
+  $("llist").innerHTML = ls.map(l => `<div class="arow lead ${l.status}">
+    <div class="grow"><b>${esc(l.name)}</b> · ${esc(l.contact)}<br><small>${l.created ? new Date(l.created).toLocaleString() : ""}</small>
+    <p>${esc(l.message).replace(/\n/g, "<br>")}</p></div>
+    <button class="sm" data-st="${esc(l.id)}" data-v="${l.status === "new" ? "done" : "new"}">${l.status === "new" ? "Отметить как обработанную" : "Вернуть в новые"}</button>
+    <button class="sm" data-del="${esc(l.id)}">Удалить</button></div>`).join("") || "<p>Заявок пока нет.</p>";
+}
+$("llist").onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.st) await Store.setLead(b.dataset.st, b.dataset.v);
+  if (b.dataset.del) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Точно?"; return; } await Store.deleteLead(b.dataset.del); }
+  loadLeads();
+};
+
+async function loadProfile() {
+  const p = await Store.profile();
+  const f = $("prof");
+  let photo = p.photo || "";
+  f.innerHTML = `<label><span>Имя на сайте</span><input name="name" value="${esc(p.name)}"></label>
+    <fieldset><legend>Фото для страницы «Обо мне»</legend><div class="imgrow"><div class="thumb round" id="ph">${photo ? `<img src="${esc(photo)}" alt="">` : ""}</div>
+      <div><input type="file" id="phf" accept="image/*"><button type="button" class="sm" id="phx">Убрать фото</button></div></div></fieldset>
+    <label><span>Фон главного экрана: ссылка на видео .mp4 (например рендер из Blender) или картинка. Пусто — 3D-фигура из частиц</span><input name="heroMedia" value="${esc(p.heroMedia?.startsWith("data:") ? "" : p.heroMedia)}" placeholder="https://.../render.mp4"></label>
+    <label><span>…или загрузите картинку для фона</span><input type="file" id="hmf" accept="image/*"></label>
+    ${bi("heroTitle", "Заголовок на главной", p.heroTitle)}
+    ${bi("heroLead", "Текст под заголовком", p.heroLead, 3)}
+    ${bi("about", "Обо мне (пустая строка между абзацами)", p.about, 8)}
+    ${bi("facts", "Коротко о себе, по строке: Название | значение", p.facts, 4)}
+    ${bi("languages", "Языки, по строке: Язык | уровень", p.languages, 4)}
+    ${bi("skills", "Что умею, по одному в строке", p.skills, 5)}
+    <fieldset hidden><legend>Слайд-шоу «Узбекистан» <span class="hint">до 4 фото; сейчас стоят свободные фото с Wikimedia, их можно заменить своими</span></legend>
+      <div id="phsUz" class="phs"></div>
+      <input type="file" id="phsfUz" accept="image/*" multiple></fieldset>
+    <fieldset><legend>Слайд-шоу «Университет» <span class="hint">до 4 фото; пока пусто — показывается заглушка</span></legend>
+      <div id="phsUni" class="phs"></div>
+      <input type="file" id="phsfUni" accept="image/*" multiple></fieldset>
+    ${bi("offer", "Предложение «сделаю сайт и вам»", p.offer, 3)}
+    <label><span>Контакты, по одному в строке: Название | ссылка. Например: Telegram | https://t.me/ник, Почта | имя@gmail.com, KakaoTalk | ID или ссылка на открытый чат</span><textarea name="contacts" rows="5">${esc(p.contacts)}</textarea></label>
+    <div class="cta"><button class="btn primary">Сохранить</button></div>`;
+  // Две группы фото: Узбекистан и университет
+  const groups = {Uz: (p.photosUz || p.photos || []).map(x => ({...x})), Uni: (p.photosUni || []).map(x => ({...x}))};
+  for (const g of ["Uz", "Uni"]) {
+    const photos = groups[g], box = $("phs" + g);
+    const drawPh = () => box.innerHTML = photos.map((x, i) => `<div class="phrow"><div class="thumb"><img src="${x.src}" alt=""></div>
+      <div class="grow"><label><span>Подпись</span><input data-pc="${i}" data-l="ru" value="${esc(x.caption?.ru)}"></label>
+      <details class="tr"><summary>Перевод подписи</summary><div class="two"><label><span>English</span><input data-pc="${i}" data-l="en" value="${esc(x.caption?.en)}"></label>
+      <label><span>한국어</span><input data-pc="${i}" data-l="ko" value="${esc(x.caption?.ko)}"></label></div></details></div>
+      <button type="button" class="sm" data-pd="${i}">Убрать</button></div>`).join("");
+    drawPh();
+    box.oninput = e => { const i = e.target.dataset.pc; if (i != null) photos[i].caption = {...photos[i].caption, [e.target.dataset.l]: e.target.value}; };
+    box.onclick = e => { const b = e.target.closest("[data-pd]"); if (b) { photos.splice(+b.dataset.pd, 1); drawPh(); } };
+    $("phsf" + g).onchange = async e => { for (const f of [...e.target.files].slice(0, 4 - photos.length)) photos.push({src: await shrink(f, 1000, 0.7), caption: {ru: "", en: "", ko: ""}}); e.target.value = ""; drawPh(); };
+  }
+  let heroMedia = p.heroMedia || "";
+  $("hmf").onchange = e => shrink(e.target.files[0], 1920, 0.75).then(d => { heroMedia = d; toast("Картинка выбрана, нажмите «Сохранить»"); });
+  $("phf").onchange = e => shrink(e.target.files[0], 600, 0.8).then(d => { photo = d; $("ph").innerHTML = `<img src="${d}" alt="">`; });
+  $("phx").onclick = () => { photo = ""; $("ph").innerHTML = ""; };
+  f.onsubmit = async e => {
+    e.preventDefault(); const d = new FormData(f);
+    const np = {name: d.get("name"), contacts: d.get("contacts"), photo, photosUz: groups.Uz, photosUni: groups.Uni, photos: [], heroMedia: d.get("heroMedia") || (heroMedia.startsWith("data:") ? heroMedia : "")};
+    for (const k of ["heroTitle", "heroLead", "about", "facts", "languages", "skills", "offer"]) np[k] = readBi(d, k);
+    if (JSON.stringify(np).length > 950000) { toast("Слишком много фото: уберите одно"); return; }
+    try { await Store.saveProfile(np); toast("Сохранено"); } catch (err) { toast("Не удалось сохранить: " + err.message); }
+  };
+}
+
+function movePill() {
+  const on = document.querySelector(".tabs .on"), pill = document.querySelector(".tabs .pill");
+  if (on) { pill.style.width = on.offsetWidth + "px"; pill.style.transform = `translateX(${on.offsetLeft}px)`; }
+}
+addEventListener("resize", movePill);
+function showTab(name) {
+  $("pedit").hidden = true;
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  requestAnimationFrame(movePill);
+  document.querySelectorAll("[data-pane]").forEach(x => x.hidden = x.dataset.pane !== name);
+  ({projects: loadProjects, leads: loadLeads, profile: loadProfile})[name]();
+}
+document.querySelector(".tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); };
+
+// Вход: на своём устройстве сайт помнит почту и просит только пароль.
+// На чужом устройстве или с другой почтой — почта и пароль.
+let saved = ""; try { saved = localStorage.getItem("adm-email") || ""; } catch (e) {}
+function gate() {
+  const known = !!saved;
+  $("other").hidden = !known; $("lemail").hidden = known;
+  $("lemail").required = !known && !Store.demo;
+  if (known) $("lemail").value = saved;
+  setTimeout(() => (known ? $("lpass") : $("lemail")).focus(), 300);
+}
+$("other").onclick = () => { saved = ""; $("lemail").value = ""; gate(); };
+gate(); Store.ready.then(gate);
+$("lform").onsubmit = async e => {
+  e.preventDefault(); const d = new FormData(e.target); $("lerr").textContent = "";
+  const email = (d.get("email") || saved || "").trim();
+  try {
+    await Store.login(email, d.get("pass"));
+    if (email) try { localStorage.setItem("adm-email", email); } catch (_) {}
+    if (Store.demo) location.reload();
+  } catch (err) {
+    $("lerr").textContent = "Не получилось войти. Проверьте почту и пароль.";
+    e.target.classList.remove("shake"); void e.target.offsetWidth; e.target.classList.add("shake");
+  }
+};
+$("logout").onclick = async () => { await Store.logout(); location.reload(); };
+Store.onAuth(u => {
+  $("login").hidden = !!u; $("panel").hidden = !u;
+  if (u) { showTab("projects"); loadLeads(); checkMigrate(); }
+});
+// Перенос из демо-режима в Firebase (один раз, в том браузере, где вы работали в демо)
+function checkMigrate() {
+  if (Store.demo) {
+    // В демо: кнопка копирования данных для переноса на опубликованный сайт
+    $("export").hidden = false;
+    $("xcopy").onclick = async () => {
+      let d = null; try { d = JSON.parse(localStorage.getItem("demo-db")); } catch (e) {}
+      if (!d) { toast("В демо пока нет ваших изменений"); return; }
+      const out = {v: d.v, profile: d.profile, projects: (d.projects || []).map(p => String(p.video || "").startsWith("idb:") ? {...p, video: ""} : p)};
+      try { await navigator.clipboard.writeText(JSON.stringify(out)); toast("Скопировано. Вставьте это в кабинете опубликованного сайта"); }
+      catch (e) { toast("Браузер не дал скопировать"); }
+    };
+    return;
+  }
+  let d = null; try { d = JSON.parse(localStorage.getItem("demo-db")); } catch (e) {}
+  if (localStorage.getItem("demo-migrated")) return;
+  if (!d) {
+    // Данных демо в этом браузере нет: предлагаем вставить скопированные, пока база пустая
+    Store.projects(true).then(list => { if (!list.length) { $("migrate").hidden = false; $("mpaste").hidden = false; } });
+  } else $("migrate").hidden = false;
+  $("mno").onclick = () => { localStorage.setItem("demo-migrated", "skip"); $("migrate").hidden = true; };
+  $("mgo").onclick = async () => {
+    const b = $("mgo");
+    let src = d;
+    const pasted = $("mpaste").value.trim();
+    if (pasted) { try { src = JSON.parse(pasted); } catch (e) { toast("Не похоже на скопированные данные"); return; } }
+    if (!src) { toast("Вставьте данные, скопированные в демо-кабинете"); return; }
+    b.disabled = true; b.textContent = "Переношу…";
+    try {
+      if (src.profile) await Store.saveProfile(src.profile);
+      let skipped = 0;
+      for (const p of src.projects || []) { const q = {...p}; if (String(q.video || "").startsWith("idb:")) { q.video = ""; skipped++; } await Store.saveProject(q); }
+      localStorage.setItem("demo-migrated", "1"); $("migrate").hidden = true;
+      toast("Готово: перенесено проектов — " + (src.projects || []).length + (skipped ? ". Видеофайлы (" + skipped + ") загрузите заново" : ""));
+      showTab("projects");
+    } catch (err) { b.disabled = false; b.textContent = "Перенести"; toast("Не получилось: " + err.message); }
+  };
+}
+}
+  </script>
+</body>
+</html>

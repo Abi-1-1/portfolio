@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abdurasul · Обо мне</title>
+  <meta name="description" content="Портфолио Abdurasul (Abi-1-1): сайты, 3D в Blender и видео в DaVinci Resolve.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-32 -32 64 64%27%3E%3Crect x=%27-32%27 y=%27-32%27 width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eceef0%27/%3E%3Cg transform=%27scale%28.8%29%27%3E%3Cpath fill=%27%230e8797%27 d=%27M0.00 -30.00A30 30 0 0 1 25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 0.00 -30.00Z%27/%3E%3Cpath fill=%27%23a8762b%27 d=%27M25.98 15.00A30 30 0 0 1 -25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 25.98 15.00Z%27/%3E%3Cpath fill=%27%231d4f5c%27 d=%27M-25.98 15.00A30 30 0 0 1 -0.00 -30.00A15 15 0 0 0 0 0A15 15 0 0 1 -25.98 15.00Z%27/%3E%3C/g%3E%3C/svg%3E">
+  <meta property="og:title" content="Abdurasul · Портфолио">
+  <meta property="og:description" content="Сайты, 3D в Blender и видео в DaVinci Resolve. Можно заказать сайт.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://abi-1-1.github.io/portfolio/og.png">
+  <meta property="og:url" content="https://abi-1-1.github.io/portfolio/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#eceef0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Noto+Sans+KR:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav"></header>
+  <main class="wrap page">
+    <section class="about">
+      <div class="atext">
+        <p class="eyebrow rv" id="eb"></p>
+        <h1 class="h-xl rv" id="h1"></h1>
+        <div class="prose rv" id="about"></div>
+        <div class="cta rv"><a class="btn primary" href="contact.html" id="b1"></a><a class="btn" href="projects.html" id="b2"></a></div>
+      </div>
+      <div class="board rv">
+        <div class="block"><div class="bhead"><h3 id="t0"></h3><button type="button" class="photo-btn" id="pbtn" hidden aria-label="Фото"><img id="photo" class="photo" alt=""></button></div><dl class="facts" id="facts"></dl></div>
+        <div class="orn" id="orn"><span class="orn-cap"><b id="ornT"></b><small id="ornS"></small></span></div>
+        <div id="showUni" class="wide"></div>
+      </div>
+    </section>
+    <section class="about2">
+      <div class="block lang-b rv"><h3 id="t2"></h3><div class="langs" id="langs"></div></div>
+      <div class="skx rv" id="skx"><h3 id="t1"></h3><div class="sk-grid" id="sk"></div><canvas id="skcv" aria-hidden="true"></canvas></div>
+    </section>
+  </main>
+  <footer></footer>
+  <div id="toast" hidden></div>
+  <script src="config.js"></script>
+  <script src="seed.js"></script>
+  <script src="store.js"></script>
+  <script src="common.js"></script>
+  <script src="three.min.js"></script>
+  <script src="skills3d.js"></script>
+  <script src="ornament.js"></script><script src="campus.js"></script>
+  <script>
+{
+const {t, tr, esc, paras, lines, slides} = App;
+App.header("about");
+const $ = id => document.getElementById(id);
+$("h1").textContent = t("about"); $("eb").textContent = t("eyebrow");
+$("t0").textContent = t("factsT"); $("t1").textContent = t("skills"); $("t2").textContent = t("languages");
+$("b1").textContent = t("order"); $("ornT").textContent = t("uz"); $("ornS").textContent = t("ornament");
+if (window.Ornament) Ornament($("orn")); $("b2").textContent = t("projects");
+// Уровень языка → сколько точек из пяти закрашено
+const level = s => /родн|native|모국|ona tili/i.test(s) ? 5 : /свобод|fluent|유창|продвин|advanced/i.test(s) ? 4 : /разговор|conversation|회화|средн|intermediate/i.test(s) ? 3 : /базов|basic|기초|начальн|beginner/i.test(s) ? 2 : 3;
+const UNI = `<svg viewBox="0 0 64 64"><path d="M8 54h48M12 54V26h40v28M8 26l24-14 24 14"/><path d="M20 34v12M28 34v12M36 34v12M44 34v12"/></svg>`;
+Store.profile().then(p => {
+  if (p.photo) { $("photo").src = p.photo; $("pbtn").hidden = false; $("pbtn").onclick = () => App.zoom(p.photo); }
+  $("about").innerHTML = paras(tr(p.about));
+  $("facts").innerHTML = lines(tr(p.facts)).map(l => { const [a, ...b] = l.split("|"); return `<div><dt>${esc(a.trim())}</dt><dd>${esc(b.join("|").trim())}</dd></div>`; }).join("");
+  $("langs").innerHTML = lines(tr(p.languages)).map(l => { const [a, ...b] = l.split("|"); const v = b.join("|").trim(), n = level(v);
+    return `<div><span>${esc(a.trim())}</span><small>${esc(v)}<span class="dots">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</span></small></div>`; }).join("");
+  // Умения: название и пояснение, под каждым свой объект из частиц (skills3d.js)
+  const kind = x => /blender|3d|модел|모델/i.test(x) ? "cube" : /davinci|видео|монтаж|video|edit|영상|편집/i.test(x) ? "reel" : /сайт|html|css|web|site|웹|사이트/i.test(x) ? "web" : /ии|ai|нейро|인공|gpt/i.test(x) ? "net" : "orb";
+  $("sk").innerHTML = lines(tr(p.skills)).map(l => { const [a, ...b] = l.split(/\s+[—–-]\s+/); return `<div class="sk" data-kind="${kind(l)}"><b>${esc(a)}</b>${b.length ? `<span>${esc(b.join(" — "))}</span>` : ""}<div class="sk-obj"></div></div>`; }).join("");
+  if (window.Skills3D) Skills3D();
+  const real = list => (list || []).filter(x => x && x.src).map(x => ({src: x.src, caption: tr(x.caption), credit: x.credit || ""}));
+  const uni = real(p.photosUni);
+  if (uni.length) slides($("showUni"), uni, {title: t("uni"), every: 5200, delay: 2600, icon: UNI});
+  else { // Своих фото пока нет: университет как 3D-объект из частиц
+    $("showUni").innerHTML = `<div class="orn campus" id="campus"><span class="orn-cap"><b>${esc(t("uni"))}</b><small>${esc({ru: "Факультет ИИ · 중부대학교", en: "AI department · 중부대학교", ko: "인공지능학과 · Joongbu University"}[App.lang()] || "")}</small></span></div>`;
+    if (window.Campus) Campus($("campus"));
+  }
+  App.reveal();
+});
+}
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abdurasul · Проект</title>
+  <meta name="description" content="Портфолио Abdurasul (Abi-1-1): сайты, 3D в Blender и видео в DaVinci Resolve.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-32 -32 64 64%27%3E%3Crect x=%27-32%27 y=%27-32%27 width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eceef0%27/%3E%3Cg transform=%27scale%28.8%29%27%3E%3Cpath fill=%27%230e8797%27 d=%27M0.00 -30.00A30 30 0 0 1 25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 0.00 -30.00Z%27/%3E%3Cpath fill=%27%23a8762b%27 d=%27M25.98 15.00A30 30 0 0 1 -25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 25.98 15.00Z%27/%3E%3Cpath fill=%27%231d4f5c%27 d=%27M-25.98 15.00A30 30 0 0 1 -0.00 -30.00A15 15 0 0 0 0 0A15 15 0 0 1 -25.98 15.00Z%27/%3E%3C/g%3E%3C/svg%3E">
+  <meta property="og:title" content="Abdurasul · Портфолио">
+  <meta property="og:description" content="Сайты, 3D в Blender и видео в DaVinci Resolve. Можно заказать сайт.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://abi-1-1.github.io/portfolio/og.png">
+  <meta property="og:url" content="https://abi-1-1.github.io/portfolio/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#eceef0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Noto+Sans+KR:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav"></header>
+  <main class="wrap page">
+    <section class="detail" id="detail"></section>
+  </main>
+  <footer></footer>
+  <div id="toast" hidden></div>
+  <script src="config.js"></script>
+  <script src="seed.js"></script>
+  <script src="store.js"></script>
+  <script src="common.js"></script>
+  <script>
+{
+const {t, tr, esc, paras, pairs, safeUrl, thumb, player, collage} = App;
+App.header("projects");
+const id = new URLSearchParams(location.search).get("id");
+const el = document.getElementById("detail");
+el.innerHTML = `<p class="lead">${t("loading")}</p>`;
+Store.project(id).then(async p => {
+  if (!p) { el.innerHTML = `<div class="dinfo"><a href="projects.html" class="back">← ${t("back")}</a><p class="lead">${t("notFound")}</p></div>`; return; }
+  document.title = tr(p.title) + " · Abdurasul";
+  const stack = String(p.stack || "").split(",").map(s => s.trim()).filter(Boolean);
+  const links = pairs(p.links);
+  const vurl = await Store.mediaUrl(p.video), isFile = String(p.video || "").startsWith("idb:");
+  const v = !!vurl && (isFile || /youtu|\.(mp4|webm|mov|m4v|ogv)|firebasestorage/i.test(vurl));
+  const shots = [p.image, ...(p.gallery || [])].filter(Boolean);
+  // Справа: видео своим плеером, а если видео нет — обложка в своих пропорциях. Остальные кадры — коллажем внизу.
+  const frames = v ? shots : shots.slice(1);
+  el.innerHTML = `<div class="dinfo">
+      <a href="projects.html" class="back rv">← ${t("back")}</a>
+      <div class="meta rv"><span class="badge ${p.status}">${t(p.status)}</span><span>${esc(tr(p.kind))}</span></div>
+      <h1 class="rv">${esc(tr(p.title))}</h1>
+      <p class="lead rv">${esc(tr(p.short))}</p>
+      <div class="prose rv">${paras(tr(p.body))}</div>
+      ${stack.length ? `<h3 class="rv">${t("stack")}</h3><div class="tags rv">${stack.map(s => `<span>${esc(s)}</span>`).join("")}</div>` : ""}
+      ${links.length || (p.video && !v) ? `<div class="cta rv">${links.map((l, i) => `<a class="btn ${i ? "" : "primary"}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}
+        ${p.video && !v ? `<a class="btn" href="${esc(safeUrl(p.video))}" target="_blank" rel="noopener">${t("watch")}</a>` : ""}</div>` : ""}
+    </div>
+    <div class="dmedia rv">${v ? `<div id="pl"></div>` : shots.length ? `<button type="button" class="dcover" id="dcover"><img src="${esc(shots[0])}" alt=""></button>` : thumb(p)}</div>
+    ${frames.length ? `<div class="frames"><h3 class="rv">${t("frames2")}</h3><div id="collage"></div></div>` : ""}`;
+  if (v) player(document.getElementById("pl"), vurl, {file: isFile, poster: isFile ? "" : (/youtu/i.test(vurl) ? "" : p.image), fallback: p.image});
+  if (!v && shots.length) document.getElementById("dcover").onclick = () => App.zoom(shots[0]);
+  if (frames.length) collage(document.getElementById("collage"), frames);
+  App.reveal();
+});
+}
+  </script>
+</body>
+</html>

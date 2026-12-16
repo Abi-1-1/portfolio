@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abdurasul · Портфолио</title>
+  <meta name="description" content="Портфолио Abdurasul (Abi-1-1): сайты, 3D в Blender и видео в DaVinci Resolve.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-32 -32 64 64%27%3E%3Crect x=%27-32%27 y=%27-32%27 width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eceef0%27/%3E%3Cg transform=%27scale%28.8%29%27%3E%3Cpath fill=%27%230e8797%27 d=%27M0.00 -30.00A30 30 0 0 1 25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 0.00 -30.00Z%27/%3E%3Cpath fill=%27%23a8762b%27 d=%27M25.98 15.00A30 30 0 0 1 -25.98 15.00A15 15 0 0 0 0 0A15 15 0 0 1 25.98 15.00Z%27/%3E%3Cpath fill=%27%231d4f5c%27 d=%27M-25.98 15.00A30 30 0 0 1 -0.00 -30.00A15 15 0 0 0 0 0A15 15 0 0 1 -25.98 15.00Z%27/%3E%3C/g%3E%3C/svg%3E">
+  <meta property="og:title" content="Abdurasul · Портфолио">
+  <meta property="og:description" content="Сайты, 3D в Blender и видео в DaVinci Resolve. Можно заказать сайт.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://abi-1-1.github.io/portfolio/">
+  <meta property="og:image" content="https://abi-1-1.github.io/portfolio/og.png">
+  <meta property="og:url" content="https://abi-1-1.github.io/portfolio/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#eceef0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Noto+Sans+KR:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+  <header class="nav"></header>
+  <div class="studio" id="herobg" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <main>
+    <section class="hero3" data-obj="0">
+      <h1 class="name"><span class="split"><span id="giant">Abdurasul</span></span></h1>
+      <p class="tag rise" id="h1" style="animation-delay:.35s"></p>
+      <div class="cta rise" style="animation-delay:.55s">
+        <a class="btn primary" href="projects.html" id="b1"></a>
+        <a class="btn" href="contact.html" id="b2"></a>
+      </div>
+      <div class="scrollcue" aria-hidden="true"></div>
+    </section>
+    <div id="chapters"></div>
+    <section class="offer" data-obj="end">
+      <p class="big rv" id="offerT"></p>
+      <p class="rv" id="offer"></p>
+      <div class="cta rv"><a class="btn primary" href="contact.html" id="b3"></a></div>
+    </section>
+  </main>
+  <footer></footer>
+  <div id="toast" hidden></div>
+  <script src="config.js"></script>
+  <script src="seed.js"></script>
+  <script src="store.js"></script>
+  <script src="common.js"></script>
+  <script>
+{
+const {t, tr, esc, thumb} = App;
+App.header("home", true);
+const $ = id => document.getElementById(id);
+$("b1").textContent = t("allProjects"); $("b2").textContent = t("order"); $("b3").textContent = t("order");
+$("offerT").textContent = t("offerT");
+Store.profile().then(p => {
+  $("giant").textContent = p.name || "";
+  $("h1").textContent = tr(p.heroTitle);
+  $("offer").textContent = tr(p.offer);
+  if (p.heroMedia) {
+    const u = esc(p.heroMedia);
+    $("herobg").innerHTML = /\.(mp4|webm)(\?|$)/i.test(p.heroMedia) || p.heroMedia.startsWith("data:video")
+      ? `<video src="${u}" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover">`;
+    $("gl").hidden = true;
+  }
+});
+// Каждый проект — «глава»: текст с одной стороны, фигура из частиц перелетает на другую
+Store.projects().then(ps => {
+  $("chapters").innerHTML = ps.map((p, i) => {
+    const side = i % 2 ? "left" : "right";
+    const href = `project.html?id=${encodeURIComponent(p.id)}`;
+    return `<section class="chapter ${side}" data-obj="${side === "right" ? -1 : 1}" data-idx="${i}">
+      <div class="panel">
+        <a class="shot rv-img" href="${href}">${thumb(p)}</a>
+        <div class="meta rv"><span class="badge ${p.status}">${t(p.status)}</span><span>${esc(tr(p.kind))}</span></div>
+        <h2 class="rv">${esc(tr(p.title))}</h2>
+        <p class="rv">${esc(tr(p.short))}</p>
+        <a class="link rv" href="${href}">${t("more")} <span aria-hidden="true">→</span></a>
+      </div>
+    </section>`;
+  }).join("");
+  App.reveal();
+});
+}
+  </script>
+  <script src="three.min.js"></script>
+  <script src="hero3d.js"></script>
+</body>
+</html>
